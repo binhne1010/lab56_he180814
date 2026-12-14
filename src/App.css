@@ -1,0 +1,23 @@
+.department-filter {
+  overflow: hidden;
+  border: 1px solid #d7dee8;
+  border-radius: 0.375rem;
+}
+
+.department-filter-heading {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background-color: #102a43;
+  font-size: 1.1rem;
+}
+
+.employee-table thead th {
+  color: #fff;
+  background-color: #102a43;
+  vertical-align: middle;
+}
+
+.employee-table thead th .btn-link {
+  color: #fff;
+}
