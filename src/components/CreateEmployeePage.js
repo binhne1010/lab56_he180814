@@ -41,7 +41,16 @@ function CreateEmployeePage({ departments, onSave, onCancel }) {
     if (!form.birthDate) newErrors.birthDate = "Date of birth is required.";
 
     setErrors(newErrors);
-    if (Object.keys(newErrors).length > 0) return;
+    if (
+      newErrors.firstName ||
+      newErrors.lastName ||
+      newErrors.salary ||
+      newErrors.departmentId ||
+      newErrors.gender ||
+      newErrors.birthDate
+    ) {
+      return;
+    }
 
     setSaving(true);
     setSaveError("");

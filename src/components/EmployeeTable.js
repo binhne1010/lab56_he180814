@@ -2,63 +2,81 @@ import { useState } from "react";
 import { Button, Form, Table } from "react-bootstrap";
 
 function getFirstName(employee) {
-  if (typeof employee.empName === "string") {
-    return employee.empName.split(" ")[0] || "";
-  }
-
-  return employee.empName?.firstName || "";
+  return employee.empName.firstName;
 }
 
 function getLastName(employee) {
-  if (typeof employee.empName === "string") {
-    return employee.empName.split(" ").slice(1).join(" ");
-  }
-
-  return employee.empName?.lastName || "";
+  return employee.empName.lastName;
 }
 
 function getEmployeeName(employee) {
   return `${getFirstName(employee)} ${getLastName(employee)}`.trim();
 }
 
-function EmployeeTable({ employees, departments, projects, workons }) {
+function EmployeeTable({ employees, departments, projects, workons, onDelete }) {
   const [searchText, setSearchText] = useState("");
   const [sortDirection, setSortDirection] = useState("desc");
 
   function getDepartmentName(departmentId) {
-    const department = departments.find(
-      (item) => String(item.id) === String(departmentId),
-    );
+    for (const department of departments) {
+      if (String(department.id) === String(departmentId)) {
+        return department.depName;
+      }
+    }
 
-    return department ? department.depName : "Unassigned";
+    return "Unassigned";
   }
 
   function getProjectNames(employeeId) {
-    const employeeProjectIds = workons
-      .filter((workon) => String(workon.empId) === String(employeeId))
-      .map((workon) => String(workon.proId));
+    const projectNames = [];
 
-    return projects
-      .filter((project) => employeeProjectIds.includes(String(project.id)))
-      .map((project) => project.proName);
+    for (const project of projects) {
+      for (const workon of workons) {
+        const employeeMatches = String(workon.empId) === String(employeeId);
+        const projectMatches = String(workon.proId) === String(project.id);
+
+        if (employeeMatches && projectMatches) {
+          projectNames.push(project.proName);
+          break;
+        }
+      }
+    }
+
+    return projectNames;
   }
 
   function handleSalarySort() {
     setSortDirection((direction) => (direction === "desc" ? "asc" : "desc"));
   }
 
+  async function handleDelete(employee) {
+    const confirmed = window.confirm(`Delete ${getEmployeeName(employee)}?`);
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await onDelete(employee.id);
+    } catch {
+      window.alert("Could not delete employee. Please try again.");
+    }
+  }
+
   const search = searchText.trim().toLowerCase();
-  const visibleEmployees = employees
-    .filter((employee) =>
-      `${getFirstName(employee)} ${getLastName(employee)}`
-        .toLowerCase()
-        .includes(search),
-    )
-    .sort((first, second) => {
-      const salaryDifference =
-        Number(first.empSalary) - Number(second.empSalary);
-      return sortDirection === "desc" ? -salaryDifference : salaryDifference;
-    });
+  const visibleEmployees = [];
+
+  for (const employee of employees) {
+    const employeeName = `${getFirstName(employee)} ${getLastName(employee)}`;
+    if (employeeName.toLowerCase().includes(search)) {
+      visibleEmployees.push(employee);
+    }
+  }
+
+  visibleEmployees.sort((firstEmployee, secondEmployee) => {
+    const salaryDifference =
+      Number(firstEmployee.empSalary) - Number(secondEmployee.empSalary);
+    return sortDirection === "desc" ? -salaryDifference : salaryDifference;
+  });
 
   return (
     <>
@@ -105,7 +123,12 @@ function EmployeeTable({ employees, departments, projects, workons }) {
                 <td>{getDepartmentName(employee.depId)}</td>
                 <td>{getProjectNames(employee.id).join(", ") || "—"}</td>
                 <td className="text-nowrap">
-                  <Button className="me-1" size="sm" variant="danger" disabled>
+                  <Button
+                    className="me-1"
+                    size="sm"
+                    variant="danger"
+                    onClick={() => handleDelete(employee)}
+                  >
                     Delete
                   </Button>
                   <Button className="me-1" size="sm" variant="warning" disabled>

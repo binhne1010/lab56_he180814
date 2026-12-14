@@ -3,13 +3,16 @@ import { Button, Form } from 'react-bootstrap';
 function DepartmentFilter({ departments, selectedDepartments, onChange, onReset }) {
   function toggleDepartment(departmentId) {
     const id = String(departmentId);
-    const isSelected = selectedDepartments.includes(id);
+    const newSelection = [...selectedDepartments];
+    const selectedIndex = newSelection.indexOf(id);
 
-    if (isSelected) {
-      onChange(selectedDepartments.filter((selectedId) => selectedId !== id));
+    if (selectedIndex === -1) {
+      newSelection.push(id);
     } else {
-      onChange([...selectedDepartments, id]);
+      newSelection.splice(selectedIndex, 1);
     }
+
+    onChange(newSelection);
   }
 
   return (

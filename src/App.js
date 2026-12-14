@@ -25,13 +25,10 @@ function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [employeesResponse, departmentsResponse, projectsResponse, workonsResponse] =
-          await Promise.all([
-            axios.get(`${API_URL}/employees`),
-            axios.get(`${API_URL}/departments`),
-            axios.get(`${API_URL}/projects`),
-            axios.get(`${API_URL}/workons`),
-          ]);
+        const employeesResponse = await axios.get(`${API_URL}/employees`);
+        const departmentsResponse = await axios.get(`${API_URL}/departments`);
+        const projectsResponse = await axios.get(`${API_URL}/projects`);
+        const workonsResponse = await axios.get(`${API_URL}/workons`);
 
         setEmployees(employeesResponse.data);
         setDepartments(departmentsResponse.data);
@@ -50,16 +47,38 @@ function App() {
   }, []);
 
   async function createEmployee(employee) {
-    const numericIds = employees
-      .map((item) => Number(item.id))
-      .filter((id) => Number.isInteger(id) && id >= 0);
-    const nextId = String(Math.max(0, ...numericIds) + 1);
+    let highestId = 0;
+
+    for (const currentEmployee of employees) {
+      const currentId = Number(currentEmployee.id);
+      if (Number.isInteger(currentId) && currentId > highestId) {
+        highestId = currentId;
+      }
+    }
+
+    const nextId = String(highestId + 1);
     const response = await axios.post(`${API_URL}/employees`, {
       ...employee,
       id: nextId,
     });
     setEmployees((currentEmployees) => [...currentEmployees, response.data]);
     navigate("/");
+  }
+
+  async function deleteEmployee(employeeId) {
+    await axios.delete(`${API_URL}/employees/${employeeId}`);
+    setEmployees((currentEmployees) =>
+      currentEmployees.filter(
+        (employee) => String(employee.id) !== String(employeeId),
+      ),
+    );
+  }
+
+  let filteredEmployees = employees;
+  if (selectedDepartments.length > 0) {
+    filteredEmployees = employees.filter((employee) =>
+      selectedDepartments.includes(String(employee.depId)),
+    );
   }
 
   return (
@@ -91,16 +110,11 @@ function App() {
                   <Col xs={12} md={8}>
                     <h1 className="mb-3"><strong>Employees Directory</strong></h1>
                     <EmployeeTable
-                      employees={
-                        selectedDepartments.length === 0
-                          ? employees
-                          : employees.filter((employee) =>
-                              selectedDepartments.includes(String(employee.depId)),
-                            )
-                      }
+                      employees={filteredEmployees}
                       departments={departments}
                       projects={projects}
                       workons={workons}
+                      onDelete={deleteEmployee}
                     />
                   </Col>
                 </Row>

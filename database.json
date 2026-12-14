@@ -142,18 +142,6 @@
           "relationship": "Wife"
         }
       ]
-    },
-    {
-      "empName": {
-        "firstName": "Nguyen",
-        "lastName": "Bin"
-      },
-      "empSalary": 1000000,
-      "depId": 3,
-      "empGender": "Male",
-      "empBirthdate": "2004-02-03",
-      "dependents": [],
-      "id": "7"
     }
   ],
   "projects": [
